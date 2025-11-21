@@ -1,0 +1,134 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@using AiChatApp.Components.Models
+@inject AiChatApp.Components.Services.ChatApiClient Api
+@inject AiChatApp.Components.Services.ClientIdProvider Cid
+@inject IJSRuntime JS
+
+<div class="chat">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <h3 class="mb-0">@Title</h3>
+        <button class="btn btn-ghost" type="button" @onclick="ClearChat" disabled="@(!_ready || _pending)">Очистить</button>
+    </div>
+
+    <div class="messages" @ref="_messagesHost">
+        @foreach (var m in _messages)
+        {
+            <div class="msg @(m.role=="user" ? "user" : "assistant")">
+                <div class="bubble">@m.content</div>
+                <div class="meta">@((m.role=="user") ? "Вы" : "Ассистент")</div>
+            </div>
+        }
+        @if (_pending)
+        {
+            <div class="typing">Ассистент печатает…</div>
+        }
+        <div id="__end" @ref="_end"></div>
+    </div>
+
+    <form @onsubmit="OnSubmit" @onsubmit:preventDefault>
+        <div class="inputbar">
+            <textarea @bind="_input" @bind:event="oninput"
+                      placeholder="Задай вопрос…"
+                      rows="3"
+                      @onkeydown="TrapEnter" />
+            <button class="btn" type="submit" disabled="@(!_ready || _pending)">
+                <span class="icon">@((MarkupString)"<svg viewBox='0 0 24 24' fill='currentColor'><path d='M2 21l21-9L2 3v7l15 2-15 2v7z'/></svg>")</span>
+            </button>
+        </div>
+    </form>
+</div>
+
+@code {
+    [Parameter] public MessageChatType Mode { get; set; }
+    [Parameter] public string Title { get; set; } = "Чат";
+
+    private List<UiMessage> _messages = new();
+    private string _input = string.Empty;
+    private bool _pending;
+    private bool _ready;
+
+    private ElementReference _end;
+    private ElementReference _messagesHost;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        try
+        {
+            // гарантируем, что clientId уже есть (скрипт загружается в <head defer>)
+            var id = await Cid.GetAsync();
+            await Api.SetClientIdAsync(id);
+
+            // тянем историю
+            _messages = await Api.GetMessagesAsync(Mode);
+        }
+        catch
+        {
+            _messages = new();
+        }
+
+        if (_messages.Count == 0)
+        {
+            // приветствие при пустой истории
+            _messages.Add(new UiMessage("assistant",
+              Mode == MessageChatType.History
+                ? "Привет! Это чат с памятью. Я запомню наш диалог в этом браузере."
+                : "Привет! Это одиночный режим: каждое сообщение — отдельный ответ."
+            ));
+        }
+
+        _ready = true;
+        await ScrollToEnd();
+        StateHasChanged();
+    }
+
+    private async Task OnSubmit() => await Send();
+
+    private async Task TrapEnter(KeyboardEventArgs e)
+    {
+        // Enter — отправка, Shift+Enter — перенос строки
+        if (e.Key == "Enter" && !e.ShiftKey)
+            await Send();
+    }
+
+    private async Task Send()
+    {
+        var text = _input?.Trim();
+        if (!_ready || string.IsNullOrEmpty(text) || _pending) return;
+
+        _input = string.Empty;
+        _messages.Add(new UiMessage("user", text));
+        _pending = true; StateHasChanged();
+        await ScrollToEnd();
+
+        try
+        {
+            var answer = await Api.SendAsync(Mode, text);
+            _messages.Add(new UiMessage("assistant", answer ?? "Ошибка сервера"));
+        }
+        catch
+        {
+            _messages.Add(new UiMessage("assistant", "Сеть недоступна"));
+        }
+        finally
+        {
+            _pending = false; StateHasChanged();
+            await ScrollToEnd();
+        }
+    }
+
+    private async Task ClearChat()
+    {
+        if (!_ready || _pending) return;
+        _pending = true; StateHasChanged();
+
+        var ok = await Api.ClearAsync(Mode);
+        _messages.Clear();
+        _messages.Add(new UiMessage("assistant", ok ? "Чат очищен." : "Не удалось очистить чат."));
+        _pending = false; StateHasChanged();
+        await ScrollToEnd();
+    }
+
+    private Task ScrollToEnd() => JS.InvokeVoidAsync("ui.scrollEnd").AsTask();
+}

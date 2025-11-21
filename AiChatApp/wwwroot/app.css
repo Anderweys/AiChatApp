@@ -1,0 +1,201 @@
+:root {
+    --bg: #0b1220;
+    --panel: #0f172a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --bubble-user: #4f46e5;
+    --bubble-ai: #1f2937;
+    --accent: #6288ff;
+    --danger: #ef4444;
+    --input-bg: #0e1424;
+    --border: #233047;
+}
+
+html.light {
+    --bg: #f6f8fb;
+    --panel: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --bubble-user: #3b82f6;
+    --bubble-ai: #f1f5f9;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+    --input-bg: #ffffff;
+    --border: #e5e7eb;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+/* layout */
+.app-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+}
+
+.sidebar {
+    background: linear-gradient(180deg,#0c1530 0%, #220d3d 100%);
+    color: #cbd5e1;
+}
+
+    .sidebar .nav {
+        list-style: none;
+        margin: 0;
+        padding: 16px;
+    }
+
+        .sidebar .nav a {
+            display: block;
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: #cbd5e1;
+        }
+
+            .sidebar .nav a.active, .sidebar .nav a:hover {
+                background: rgba(255,255,255,.08);
+            }
+
+.main {
+    background: var(--bg);
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+/* chat area */
+.chat {
+    padding: 24px;
+    /* главное изменение: колонка, а не статическая высота */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* чтобы область занимала почти весь экран под топбаром */
+    min-height: calc(100vh - 120px);
+}
+
+.messages {
+    /* растягиваемся на всё доступное пространство */
+    flex: 1 1 auto;
+    min-height: 240px;
+    overflow: auto;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.msg {
+    margin: 16px 0;
+    display: flex;
+    flex-direction: column;
+    max-width: 75%;
+}
+
+    .msg.user {
+        margin-left: auto;
+        align-items: flex-end;
+    }
+
+    .msg .bubble {
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--bubble-ai);
+        color: var(--text);
+        line-height: 1.35;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .msg.user .bubble {
+        background: var(--bubble-user);
+        color: white;
+    }
+
+    .msg .meta {
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+.typing {
+    color: var(--muted);
+    font-style: italic;
+    padding: 8px 2px;
+}
+
+/* input bar */
+.inputbar {
+    flex: 0 0 auto; /* не растягивается, держится у низа */
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+    .inputbar textarea {
+        flex: 1;
+        min-height: 56px;
+        max-height: 200px;
+        resize: vertical;
+        background: var(--input-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        line-height: 1.35;
+    }
+
+/* buttons */
+.btn {
+    border: 1px solid var(--border);
+    background: var(--accent);
+    color: #fff;
+    padding: 0 16px;
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    line-height: 1; /* чтобы высота совпадала с textarea */
+}
+
+    .btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+.btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border-color: var(--border);
+}
+
+.btn-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+}

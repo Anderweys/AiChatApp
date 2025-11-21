@@ -1,0 +1,19 @@
+﻿<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">AiChatApp</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column">
+        <NavLink class="nav-link" href="/chat/history" Match="NavLinkMatch.Prefix">
+            <span class="oi oi-chat"></span> History
+        </NavLink>
+        <NavLink class="nav-link" href="/chat/single" Match="NavLinkMatch.Prefix">
+            <span class="oi oi-bolt"></span> Single
+        </NavLink>
+    </nav>
+</div>
+

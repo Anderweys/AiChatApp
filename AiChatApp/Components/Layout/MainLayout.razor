@@ -1,0 +1,23 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <div style="padding:16px 16px 8px 16px; font-weight:600;">AiChatApp</div>
+        <ul class="nav">
+            <li><NavLink href="/chat/history" Match="NavLinkMatch.All">History</NavLink></li>
+            <li><NavLink href="/chat/single" Match="NavLinkMatch.All">Single</NavLink></li>
+        </ul>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div></div>
+            <div style="display:flex; gap:8px;">
+                <button id="themeToggleBtn" class="btn btn-ghost" type="button">🌙 Dark</button>
+            </div>
+        </div>
+        <div class="body px-3 py-3">
+            @Body
+        </div>
+    </main>
+</div>

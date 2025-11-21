@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+
+    <!-- моментально применяем сохранённую тему, чтобы не мигало -->
+    <script>
+        (function () {
+          try {
+            var m = (localStorage.getItem('ui-theme') === 'light') ? 'light' : 'dark';
+            if (m === 'light') document.documentElement.classList.add('light');
+            document.documentElement.setAttribute('data-theme', m);
+            console.log('[theme] boot', m);
+          } catch (e) {}
+        })();
+    </script>
+
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="app.css" />
+
+    <!-- наши JS грузим заранее, но не блокируем рендер -->
+    <script src="clientId.js" defer></script>
+    <script src="ui.js" defer></script>
+    <script src="theme.js" defer></script>
+
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet />
+</head>
+<body>
+    <Router AppAssembly="@typeof(App).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Components.Layout.MainLayout)" />
+        </Found>
+        <NotFound>
+            <p class="p-4">Страница не найдена.</p>
+        </NotFound>
+    </Router>
+
+    <!-- Blazor после наших скриптов -->
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+﻿@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<button id="themeToggleBtn" class="btn btn-ghost" type="button" @onclick="Toggle">
+    @_label
+</button>
+
+@code {
+    private bool _isLight;
+    private string _label => _isLight ? "☀️ Light" : "🌙 Dark";
+    private bool _subscribed;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("theme.ensureApplied");
+            _isLight = await JS.InvokeAsync<bool>("theme.isLight");
+            StateHasChanged();
+
+            if (!_subscribed)
+            {
+                Nav.LocationChanged += OnLocationChanged;
+                _subscribed = true;
+            }
+        }
+    }
+
+    private async void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("theme.ensureApplied");
+            _isLight = await JS.InvokeAsync<bool>("theme.isLight");
+            await InvokeAsync(StateHasChanged);
+        }
+        catch { /* ignore */ }
+    }
+
+    private async Task Toggle()
+    {
+        await JS.InvokeVoidAsync("theme.toggle");
+        _isLight = await JS.InvokeAsync<bool>("theme.isLight");
+    }
+
+    public void Dispose()
+    {
+        if (_subscribed) Nav.LocationChanged -= OnLocationChanged;
+    }
+}
