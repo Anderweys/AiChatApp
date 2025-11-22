@@ -4,6 +4,7 @@ using AiChatApp.Services.Abst;
 using AiChatApp.Services.Impl;
 using AiChatApp.Web;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,17 @@ builder.Services.AddOptions<ChatOptions>()
 builder.Services.AddOptions<GroqOptions>()
     .Bind(builder.Configuration.GetSection("Groq"))
     .ValidateDataAnnotations().ValidateOnStart();
+
+builder.Services.Configure<ForwardedHeadersOptions>(opts =>
+{
+    opts.ForwardedHeaders =
+        ForwardedHeaders.XForwardedProto |
+        ForwardedHeaders.XForwardedHost |
+        ForwardedHeaders.XForwardedFor;
+
+    opts.KnownNetworks.Clear();
+    opts.KnownProxies.Clear();
+});
 
 // services
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
@@ -32,6 +44,8 @@ builder.Services.AddScoped(sp =>
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 if (app.Environment.IsDevelopment())
 {
