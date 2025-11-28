@@ -29,7 +29,8 @@ public sealed class OriginRefererGuardMiddleware
         {
             if (string.IsNullOrWhiteSpace(url)) return false;
             if (!Uri.TryCreate(url, UriKind.Absolute, out var u)) return false;
-            var norm = $"{u.Scheme}://{u.Host}:{u.Port}";
+
+            var norm = $"{u.Scheme}://{u.Host}";
             return _opt.AllowedUrls.Contains(norm, StringComparer.OrdinalIgnoreCase);
         }
 

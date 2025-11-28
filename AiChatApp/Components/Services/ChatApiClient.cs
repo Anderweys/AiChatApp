@@ -5,7 +5,10 @@ namespace AiChatApp.Components.Services;
 public sealed class ChatApiClient
 {
     private readonly HttpClient _http;
-    public ChatApiClient(HttpClient http) => _http = http;
+    public ChatApiClient(HttpClient http)
+    {
+        _http = http;
+    }
 
     public Task SetClientIdAsync(string id)
     {

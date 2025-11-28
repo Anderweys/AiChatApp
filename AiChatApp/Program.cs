@@ -1,9 +1,9 @@
 using AiChatApp.Components;
+using AiChatApp.Components.Services;
 using AiChatApp.Configurations;
 using AiChatApp.Services.Abst;
 using AiChatApp.Services.Impl;
 using AiChatApp.Web;
-using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,12 +35,15 @@ builder.Services.AddChatRateLimiting();
 builder.Services.AddGroqServices();
 
 builder.Services.AddSingleton<IMessageStorage, MessageStorage>();
-builder.Services.AddScoped<AiChatApp.Components.Services.ClientIdProvider>();
-builder.Services.AddScoped<AiChatApp.Components.Services.ChatApiClient>();
-builder.Services.AddScoped(sp =>
+builder.Services.AddScoped<ClientIdProvider>();
+builder.Services.AddHttpClient<ChatApiClient>(client =>
 {
-    var nav = sp.GetRequiredService<NavigationManager>();
-    return new HttpClient { BaseAddress = new Uri(nav.BaseUri) };
+    var publicUrl = builder.Configuration["PublicUrl"];
+
+    if (string.IsNullOrWhiteSpace(publicUrl))
+        throw new Exception("PublicUrl env variable is not set");
+
+    client.BaseAddress = new Uri(publicUrl);
 });
 
 var app = builder.Build();
